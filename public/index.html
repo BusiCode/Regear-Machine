@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caerleon Order - 로컬 대시보드</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="sidebar">
+        <h2>Caerleon Order</h2>
+        <nav class="menu-buttons">
+            <button class="menu-btn active" onclick="switchMenu('member-section')">👤 멤버 관리</button>
+            <button class="menu-btn" onclick="switchMenu('regear-section')">⚔️ 리기어 관리</button>
+            <button class="menu-btn" onclick="switchMenu('craft-section')">⚒️ 제작 관리</button>
+            <button class="menu-btn" onclick="switchMenu('delivery-section')">📦 리기어 지급</button>
+        </nav>
+    </header>
+
+    <main class="content">
+        
+        <section id="member-section" class="content-section active">
+            <h2>👤 길드원 및 리기어 박스 관리</h2>
+            <div class="form-container">
+                <input type="text" id="member-name" placeholder="캐릭터 이름">
+                <input type="text" id="box-area" placeholder="구역 (예: A)" style="width: 90px;">
+                <input type="number" id="box-number" placeholder="박스 번호 (예: 1)" style="width: 120px;">
+                <input type="text" id="member-discord-id" placeholder="디스코드 고유 ID (선택)" style="width: 220px;">
+
+                <button onclick="addMember()" style="background-color: #dfa139;">➕ 신규 등록</button>
+                <button onclick="updateMember()" style="background-color: #4a90e2; color: white;">✏️ 정보 수정</button>
+            </div>
+
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>캐릭터 이름</th>
+                        <th>길드홀 위치 (구역 - 번호)</th>
+                        <th>디스코드 고유 ID</th>
+                        <th>최근 수정일</th>
+                        <th>관리</th> </tr>
+                </thead>
+                <tbody id="member-table-body">
+                    </tbody>
+            </table>
+        </section>
+
+        <section id="regear-section" class="content-section">
+            <h2>⚔️ 매싱별 리기어 관리</h2>
+
+            <div class="form-container">
+                <input type="text" id="massing-title" placeholder="예: 2026-06-29 18:00 칼레온 성문 교전" style="width: 350px;">
+                <button onclick="createMassing()">🗓️ 매싱 일정 추가</button>
+            </div>
+        
+            <div style="display: flex; gap: 30px; margin-top: 20px;">
+
+                <div style="flex: 1; background: var(--sidebar-color); padding: 15px; border-radius: 6px;">
+                    <h3>📅 매싱 일정 목록</h3>
+                    <ul id="massing-list" style="list-style: none; padding: 0;">
+                        </ul>
+                </div>
+            
+                <div id="massing-detail-area" style="flex: 2; display: none; background: var(--card-color); padding: 20px; border-radius: 6px;">
+                    <h3 id="current-massing-name" style="color: var(--accent-color);">선택된 매싱 없음</h3>
+                    <input type="hidden" id="current-massing-id">
+                
+                    <div style="background: #23232c; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                        <h4>📦 리기어 대상 및 장비 입력 (구글 시트형 자동완성)</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="regear-char-name" placeholder="길드원 캐릭터 이름" autocomplete="off">
+                            </div>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="item-main" placeholder="메인 무기" autocomplete="off">
+                            </div>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="item-off" placeholder="보조 무기" autocomplete="off">
+                            </div>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="item-head" placeholder="머리 방어구" autocomplete="off">
+                            </div>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="item-chest" placeholder="갑옷" autocomplete="off">
+                            </div>
+                            <div class="autocomplete-wrapper">
+                                <input type="text" id="item-shoes" placeholder="신발" autocomplete="off">
+                            </div>
+                        </div>
+                        <button onclick="addRegearItem()" style="width: 100%; background: var(--accent-color); font-weight: bold; padding: 8px; border: none; cursor: pointer; border-radius: 4px;">⬇️ 해당 유저에게 이 장비 세트 추가</button>
+                    </div>
+
+                    
+                
+                    <table class="dashboard-table" style="font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>이름</th>
+                                <th>장비 세트 구성</th>
+                                <th>상태</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="regear-items-body">
+                            </tbody>
+                    </table>
+                </div>
+            
+            </div>
+        </section>
+
+        <section id="craft-section" class="content-section">
+            <h2>⚒️ 리기어 장비 일괄 제작 계산기</h2>
+
+            <!-- 상단: 복수 매싱 리스트를 선택하는 4개의 가로 드롭다운 박스 -->
+            <div style="background: var(--card-color); padding: 15px; border-radius: 6px; margin-bottom: 25px;">
+                <h4>🗓️ 분석할 매싱 일지를 선택하세요 (최대 4개 세션 병합 가능)</h4>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <select id="craft-massing-1" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateTotalCraft()"><option value="">-- 매싱 선택 1 --</option></select>
+                    <select id="craft-massing-2" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateTotalCraft()"><option value="">-- 매싱 선택 2 --</option></select>
+                    <select id="craft-massing-3" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateTotalCraft()"><option value="">-- 매싱 선택 3 --</option></select>
+                    <select id="craft-massing-4" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateTotalCraft()"><option value="">-- 매싱 선택 4 --</option></select>
+                </div>
+            </div>
+        
+            <!-- 좌측(7번: 제작 취합 및 등급 지정) / 우측(8번: 실시간 소요 재료 영수증) 폭 분할 -->
+            <div style="display: flex; gap: 30px;">
+
+                <!-- 7번: 제작 리스트 취합 판넬 -->
+                <div style="flex: 1.2; background: var(--sidebar-color); padding: 20px; border-radius: 6px;">
+                    <h3>📦 7. 일괄 제작 리스트 (아이템 취합)</h3>
+                    <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">※ 품목별로 제작할 목표 티어와 인챈트 레벨을 실시간으로 설정해 보세요.</p>
+                    <table class="dashboard-table" style="font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>장비 이름</th>
+                                <th>필요 수량</th>
+                                <th>제작 티어</th>
+                                <th>인챈트</th>
+                            </tr>
+                        </thead>
+                        <tbody id="craft-items-body">
+                            <tr><td colspan="4" style="color: #666; text-align: center;">선택된 매싱 교전이 없습니다.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            
+                <!-- 8번: 최종 통합 재료 명세 판넬 -->
+                <div style="flex: 1; background: var(--card-color); padding: 20px; border-radius: 6px; border: 1px solid var(--accent-color);">
+                    <h3 style="color: var(--accent-color);">🪵 8. 총 필요 자원 대시보드</h3>
+                    <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">설정된 티어 기준 필요한 총 재료들의 실시간 합산 결과입니다.</p>
+
+                    <div id="material-receipt-area" style="background: #1e1e24; padding: 15px; border-radius: 4px; min-height: 200px;">
+                        <!-- JS 동적 원자재 계산 합산 내역서 출력 위치 -->
+                        <div style="color: #555; text-align: center; padding-top: 8px;">계산된 원자재가 없습니다.</div>
+                    </div>
+
+                    <div style="margin-top: 15px; background: #141419; padding: 15px; border-radius: 4px; border-top: 2px solid var(--accent-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold; color: #aaa; font-size: 0.9rem;">💰 총 예상 소요 금액</span>
+                            <span id="total-silver-price" style="color: #2ecc71; font-weight: bold; font-size: 1.3rem;">0 Silver</span>
+                        </div>
+                    </div>
+
+                    
+                </div>
+
+            </div>
+        </section>
+
+        <section id="delivery-section" class="content-section">
+            <h2>📦 매싱별 리기어 최종 지급 대시보드</h2>
+
+            <div style="background: var(--card-color); padding: 15px; border-radius: 6px; margin-bottom: 25px;">
+                <h4>🗓️ 지급 처리할 매싱 일지를 선택하세요 (최대 4개 세션 병합 지급)</h4>
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <select id="delivery-massing-1" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateDelivery()"><option value="">-- 매싱 선택 1 --</option></select>
+                    <select id="delivery-massing-2" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateDelivery()"><option value="">-- 매싱 선택 2 --</option></select>
+                    <select id="delivery-massing-3" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateDelivery()"><option value="">-- 매싱 선택 3 --</option></select>
+                    <select id="delivery-massing-4" class="massing-selector" style="flex: 1; padding: 8px;" onchange="calculateDelivery()"><option value="">-- 매싱 선택 4 --</option></select>
+                </div>
+            </div>
+        
+            <div style="background: var(--sidebar-color); padding: 20px; border-radius: 6px;">
+                <h3>📋 구역별 지급 명단 장부</h3>
+                <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">※ 길드홀 상고 구역 및 상자 번호 순으로 자동 정렬되어 보급 동선이 최적화됩니다.</p>
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Area (구역)</th>
+                            <th style="width: 100px;">Box (상자)</th>
+                            <th style="width: 180px;">User Name (이름)</th>
+                            <th>지급할 아이템들 리스트</th>
+                            <th style="width: 160px;">지급 상태 관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="delivery-table-body">
+                        <tr><td colspan="4" style="color: #666; text-align: center;">선택된 매싱 교전이 없습니다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
